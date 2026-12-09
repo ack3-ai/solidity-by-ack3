@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { LanguageClient, State } from 'vscode-languageclient/node';
-import { Analytics } from '../Analytics';
 import { restartWakeClient } from '../commands';
 import {
     VersionStatus,
+    WakeVersionInfo,
     WAKE_MAX_VERSION,
     WAKE_MIN_VERSION,
     WAKE_RECOMMENDED_VERSION
@@ -15,7 +15,7 @@ export class WakeStatusBarProvider {
 
     constructor(
         private client: LanguageClient,
-        private analytics: Analytics
+        private wakeVersionInfo: WakeVersionInfo
     ) {
         this._initializeStatusBar();
         this._initializeCommands();
@@ -104,7 +104,7 @@ export class WakeStatusBarProvider {
     }
 
     private _getMostSevereStatus(): VersionStatus {
-        const wakeStatus = this.analytics.wakeVersionStatus || VersionStatus.unknown;
+        const wakeStatus = this.wakeVersionInfo.status || VersionStatus.unknown;
 
         if (wakeStatus === VersionStatus.error) {
             return VersionStatus.error;
@@ -119,13 +119,13 @@ export class WakeStatusBarProvider {
         this._statusBarItem.backgroundColor = undefined;
         this._statusBarItem.command = undefined;
         this._statusBarItem.show();
-        const versionText = this.analytics.wakeVersion ? `${this.analytics.wakeVersion}` : '-';
+        const versionText = this.wakeVersionInfo.version ? `${this.wakeVersionInfo.version}` : '-';
         const installation = this._getCurrentInstallationMethodString();
         const installationText = installation ? `${installation}` : '-';
 
-        const wakeStatusIcon = this._getVersionStatusIcon(this.analytics.wakeVersionStatus);
+        const wakeStatusIcon = this._getVersionStatusIcon(this.wakeVersionInfo.status);
         const wakeStatusMessage = this._getVersionStatusMessage(
-            this.analytics.wakeVersionStatus,
+            this.wakeVersionInfo.status,
             versionText,
             WAKE_MIN_VERSION,
             WAKE_RECOMMENDED_VERSION,

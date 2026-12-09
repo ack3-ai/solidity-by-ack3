@@ -10,8 +10,6 @@ jobs:
         steps:
             - name: Checkout code
               uses: actions/checkout@v4
-            - name: Create env.ts file
-              run: echo "export const TELEMETRY_KEY = '${{ secrets.TELEMETRY_KEY }}'" > src/env.ts
             - name: Setup Node.js
               uses: actions/setup-node@v4
               with:

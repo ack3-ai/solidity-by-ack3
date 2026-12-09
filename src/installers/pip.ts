@@ -4,19 +4,18 @@ import * as https from 'https';
 import * as tmp from 'tmp';
 import { execaSync } from 'execa';
 import { compare } from '@renovatebot/pep440';
-import { WAKE_MIN_VERSION } from "./installerInterface";
+import { WAKE_MIN_VERSION, WakeVersionInfo } from "./installerInterface";
 import { ManualInstaller } from "./manual";
-import { Analytics, EventType } from "../Analytics";
 
 export class PipInstaller extends ManualInstaller {
     constructor(
         protected readonly context: vscode.ExtensionContext,
         protected readonly outputChannel: vscode.OutputChannel,
-        protected readonly analytics: Analytics,
+        protected readonly wakeVersionInfo: WakeVersionInfo,
         protected readonly executablePath: string | null,
         private readonly prerelease: boolean,
     ) {
-        super(context, outputChannel, analytics, executablePath);
+        super(context, outputChannel, wakeVersionInfo, executablePath);
     }
 
     async checkWakeInstalled(venv: boolean, cwd?: string): Promise<boolean> {
@@ -145,8 +144,6 @@ export class PipInstaller extends ManualInstaller {
                     try {
                         await this.installPip();
                     } catch(err) {
-                        this.analytics.logCrash(EventType.ERROR_PIP_INSTALL, err);
-
                         if (err instanceof Error) {
                             this.outputChannel.appendLine("Failed to install pip:");
                             this.outputChannel.appendLine(err.toString());
@@ -256,8 +253,6 @@ export class PipInstaller extends ManualInstaller {
                     }
                     return true;
                 } catch(err) {
-                    this.analytics.logCrash(EventType.ERROR_WAKE_INSTALL_PIP, err);
-
                     if (err instanceof Error) {
                         this.outputChannel.appendLine("Failed to install PyPi package 'eth-wake' into venv:");
                         this.outputChannel.appendLine(err.toString());

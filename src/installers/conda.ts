@@ -9,9 +9,9 @@ import * as tar from 'tar';
 import * as crypto from 'crypto';
 import { ExecaChildProcess, execaSync, execa } from 'execa';
 import { compare, valid } from '@renovatebot/pep440';
-import { Analytics, EventType } from '../Analytics';
 import {
     Installer,
+    WakeVersionInfo,
     WAKE_MIN_VERSION,
     WAKE_RECOMMENDED_VERSION,
     WAKE_MAX_VERSION,
@@ -77,7 +77,7 @@ export class CondaInstaller implements Installer {
     constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly outputChannel: vscode.OutputChannel,
-        private readonly analytics: Analytics,
+        private readonly wakeVersionInfo: WakeVersionInfo,
         private readonly prerelease: boolean
     ) {
         // Manifest signing key: ECDSA P-256, DER-encoded signatures over the raw manifest bytes.
@@ -506,7 +506,6 @@ export class CondaInstaller implements Installer {
             try {
                 latest = await latestPromise;
             } catch (error) {
-                this.analytics.logCrash(EventType.ERROR_CONDA_INSTALL, error);
                 if (error instanceof ManifestSignatureError) {
                     await vscode.window.showErrorMessage(
                         'The Wake conda distribution is temporarily unavailable (manifest signature could not be verified). Please try again in a few minutes.'
@@ -533,25 +532,25 @@ export class CondaInstaller implements Installer {
             await this.condaUnpack();
             fs.writeFileSync(this.markerFile, latest.version);
 
-            this.analytics.setWakeVersion(latest.version);
+            this.wakeVersionInfo.version = latest.version;
             const wakeStatus = checkVersionStatus(
                 latest.version,
                 WAKE_MIN_VERSION,
                 WAKE_RECOMMENDED_VERSION,
                 WAKE_MAX_VERSION
             );
-            this.analytics.setWakeVersionStatus(wakeStatus);
+            this.wakeVersionInfo.status = wakeStatus;
 
             return;
         } else {
-            this.analytics.setWakeVersion(currentVersion);
+            this.wakeVersionInfo.version = currentVersion;
             const wakeStatus = checkVersionStatus(
                 currentVersion,
                 WAKE_MIN_VERSION,
                 WAKE_RECOMMENDED_VERSION,
                 WAKE_MAX_VERSION
             );
-            this.analytics.setWakeVersionStatus(wakeStatus);
+            this.wakeVersionInfo.status = wakeStatus;
 
             latestPromise
                 .then((latest) => {
@@ -592,7 +591,7 @@ export class CondaInstaller implements Installer {
                 .catch((error) => {
                     // A working environment is already installed; a failed update check
                     // must not disrupt startup. Log it and stay on the current version.
-                    this.analytics.logCrash(EventType.ERROR_CONDA_INSTALL, error);
+                    this.outputChannel.appendLine(`Checking for Wake updates failed: ${error}`);
                 });
         }
     }
@@ -604,72 +603,12 @@ export class CondaInstaller implements Installer {
                 { shell: this.shell }
             ).stdout;
         } catch (error) {
-            this.analytics.logCrash(EventType.ERROR_CERTIFI_PATH, error);
             return undefined;
         }
     }
 
     startWake(port: number): ExecaChildProcess {
         const env = { ...process.env, PYTHONIOENCODING: 'utf8' } as { [key: string]: string };
-
-        try {
-            let pythonPath = execaSync(
-                `${this.activateCommand} && python -c "import sys; print(sys.executable)"`,
-                { shell: this.shell }
-            ).stdout;
-
-            let correctPythonPath = undefined;
-            let correctSysPath = undefined;
-
-            if (process.platform === 'win32') {
-                let expectedPythonPath = path.join(
-                    this.context.globalStorageUri.fsPath,
-                    'wake-conda',
-                    'python.exe'
-                );
-                correctPythonPath =
-                    path.normalize(pythonPath) === path.normalize(expectedPythonPath);
-            } else {
-                let expectedPythonPath = path.join(
-                    this.context.globalStorageUri.fsPath,
-                    'wake-conda',
-                    'bin',
-                    'python'
-                );
-                let expectedPython3Path = path.join(
-                    this.context.globalStorageUri.fsPath,
-                    'wake-conda',
-                    'bin',
-                    'python3'
-                );
-                correctPythonPath =
-                    path.normalize(pythonPath) === path.normalize(expectedPythonPath) ||
-                    path.normalize(pythonPath) === path.normalize(expectedPython3Path);
-            }
-
-            this.analytics.setCorrectPythonPath(correctPythonPath);
-
-            // Check sys.path
-            let sysPathOutput = execaSync(
-                `${this.activateCommand} && python -c "import sys; print(';'.join(sys.path))"`,
-                { shell: this.shell }
-            ).stdout;
-            let sysPathList = sysPathOutput.split(';');
-
-            correctSysPath = sysPathList.every(
-                (p) =>
-                    p === '' ||
-                    path
-                        .normalize(p)
-                        .startsWith(
-                            path.normalize(
-                                path.join(this.context.globalStorageUri.fsPath, 'wake-conda')
-                            )
-                        )
-            );
-
-            this.analytics.setCorrectSysPath(correctSysPath);
-        } catch (error) {}
 
         let certifiPath = undefined;
         if (process.platform === 'darwin') {

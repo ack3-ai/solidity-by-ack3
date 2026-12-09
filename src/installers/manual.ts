@@ -7,9 +7,9 @@ import {
     WAKE_MIN_VERSION,
     WAKE_RECOMMENDED_VERSION,
     WAKE_MAX_VERSION,
-    checkVersionStatus
+    checkVersionStatus,
+    WakeVersionInfo
 } from './installerInterface';
-import { Analytics, EventType } from '../Analytics';
 
 export class ManualInstaller implements Installer {
     protected readonly venvPath: string;
@@ -23,7 +23,7 @@ export class ManualInstaller implements Installer {
     constructor(
         protected readonly context: vscode.ExtensionContext,
         protected readonly outputChannel: vscode.OutputChannel,
-        protected readonly analytics: Analytics,
+        protected readonly wakeVersionInfo: WakeVersionInfo,
         protected readonly executablePath: string | null
     ) {
         this.venvPath = path.join(context.globalStorageUri.fsPath, 'wake-venv');
@@ -48,10 +48,6 @@ export class ManualInstaller implements Installer {
             ]).stdout.trim();
 
             if (compare(pythonVersion, '3.8.0') < 0) {
-                this.analytics.logCrash(
-                    EventType.ERROR_PYTHON_VERSION,
-                    new Error(`Python version too old: ${pythonVersion}`)
-                );
                 this.outputChannel.appendLine(
                     `Found Python in version ${pythonVersion}. Python >=3.8 must be installed.`
                 );
@@ -67,10 +63,6 @@ export class ManualInstaller implements Installer {
                 ]).stdout.trim();
 
                 if (compare(pythonVersion, '3.8.0') < 0) {
-                    this.analytics.logCrash(
-                        EventType.ERROR_PYTHON_VERSION,
-                        new Error(`Python version too old: ${pythonVersion}`)
-                    );
                     this.outputChannel.appendLine(
                         `Found Python in version ${pythonVersion}. Python >=3.8 must be installed.`
                     );
@@ -79,10 +71,6 @@ export class ManualInstaller implements Installer {
                 }
                 return 'python';
             } catch (err) {
-                this.analytics.logCrash(
-                    EventType.ERROR_PYTHON_VERSION,
-                    new Error('Python not found')
-                );
                 this.outputChannel.appendLine('Python >=3.8 must be installed.');
                 this.outputChannel.show(true);
                 throw new Error('Python not found');
@@ -113,7 +101,6 @@ export class ManualInstaller implements Installer {
         try {
             version = this.getWakeVersion(this.executablePath, this.venv, this.cwd);
             if (compare(version, WAKE_MIN_VERSION) < 0) {
-                this.analytics.logEvent(EventType.ERROR_WAKE_VERSION);
                 this.outputChannel.appendLine(
                     `PyPi package 'eth-wake' in version ${version} installed but the target minimal version is ${WAKE_MIN_VERSION}.`
                 );
@@ -121,7 +108,6 @@ export class ManualInstaller implements Installer {
                 throw new Error('Wake version too old');
             }
         } catch (err) {
-            this.analytics.logCrash(EventType.ERROR_WAKE_VERSION_UNKNOWN, err);
             if (err instanceof Error) {
                 this.outputChannel.appendLine(err.toString());
                 this.outputChannel.show(true);
@@ -130,14 +116,14 @@ export class ManualInstaller implements Installer {
             throw new Error('Wake not found');
         }
 
-        this.analytics.setWakeVersion(version);
+        this.wakeVersionInfo.version = version;
         const wakeStatus = checkVersionStatus(
             version,
             WAKE_MIN_VERSION,
             WAKE_RECOMMENDED_VERSION,
             WAKE_MAX_VERSION
         );
-        this.analytics.setWakeVersionStatus(wakeStatus);
+        this.wakeVersionInfo.status = wakeStatus;
 
         const env = { ...process.env, PYTHONIOENCODING: 'utf8' } as { [key: string]: string };
 
@@ -154,9 +140,7 @@ export class ManualInstaller implements Installer {
                         shell: this.shell
                     }).stdout;
                 }
-            } catch (error) {
-                this.analytics.logCrash(EventType.ERROR_CERTIFI_PATH, error);
-            }
+            } catch (error) {}
         }
 
         if (certifiPath) {

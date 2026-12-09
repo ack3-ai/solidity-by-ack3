@@ -61,6 +61,12 @@ export function checkVersionStatus(
     }
 }
 
+/** The Wake version found by the installer, shown in the status bar. */
+export interface WakeVersionInfo {
+    version?: string;
+    status?: VersionStatus;
+}
+
 export interface Installer {
     setup(): Promise<void>;
 

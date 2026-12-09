@@ -2,7 +2,6 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 import * as net from 'net';
-import { analytics, Analytics, EventType } from './Analytics';
 import * as path from 'path';
 import * as os from 'os';
 const fs = require('fs');
@@ -48,7 +47,7 @@ import { PrintersHandler } from './printers/PrintersHandler';
 import { GraphvizPreviewGenerator } from './graphviz/GraphvizPreviewGenerator';
 import pidtree = require('pidtree');
 import { CondaInstaller } from './installers/conda';
-import { Installer } from './installers/installerInterface';
+import { Installer, WakeVersionInfo } from './installers/installerInterface';
 import { PipxInstaller } from './installers/pipx';
 import { PipInstaller } from './installers/pip';
 import { ManualInstaller } from './installers/manual';
@@ -157,8 +156,8 @@ export async function activate(context: vscode.ExtensionContext) {
         throw new Error(`Unknown installation method: ${installationMethod}`);
     }
 
-    analytics.initialize(context, method);
-    errorHandler = new ClientErrorHandler(outputChannel, analytics);
+    errorHandler = new ClientErrorHandler(outputChannel);
+    const wakeVersionInfo: WakeVersionInfo = {};
 
     migrateConfig();
 
@@ -186,19 +185,24 @@ export async function activate(context: vscode.ExtensionContext) {
         let installer: Installer;
 
         if (method === 'conda') {
-            installer = new CondaInstaller(context, outputChannel, analytics, prerelease);
+            installer = new CondaInstaller(context, outputChannel, wakeVersionInfo, prerelease);
         } else if (method === 'pipx') {
-            installer = new PipxInstaller(context, outputChannel, analytics, prerelease);
+            installer = new PipxInstaller(context, outputChannel, wakeVersionInfo, prerelease);
         } else if (method === 'pip') {
             installer = new PipInstaller(
                 context,
                 outputChannel,
-                analytics,
+                wakeVersionInfo,
                 pathToExecutable,
                 prerelease
             );
         } else {
-            installer = new ManualInstaller(context, outputChannel, analytics, pathToExecutable);
+            installer = new ManualInstaller(
+                context,
+                outputChannel,
+                wakeVersionInfo,
+                pathToExecutable
+            );
         }
 
         await installer.setup();
@@ -220,7 +224,6 @@ export async function activate(context: vscode.ExtensionContext) {
             }
         });
         wakeProcess.on('close', () => {
-            analytics.logCrash(EventType.ERROR_WAKE_CRASH, new Error(crashlog.join('\n')));
             printCrashlog(outputChannel);
             outputChannel.show(true);
             wakeProcess = undefined;
@@ -302,10 +305,6 @@ export async function activate(context: vscode.ExtensionContext) {
     client.onNotification(ShowMessageNotification.type, (message) => {
         switch (message.type) {
             case MessageType.Error:
-                analytics.logCrash(
-                    EventType.ERROR_WAKE_SERVER_SHOW_MESSAGE_ERROR,
-                    new Error(message.message)
-                );
                 vscode.window.showErrorMessage(message.message);
                 break;
             case MessageType.Warning:
@@ -321,10 +320,6 @@ export async function activate(context: vscode.ExtensionContext) {
     client.onNotification(LogMessageNotification.type, (message) => {
         switch (message.type) {
             case MessageType.Error:
-                analytics.logCrash(
-                    EventType.ERROR_WAKE_SERVER_LOG_MESSAGE_ERROR,
-                    new Error(message.message)
-                );
                 client?.error(message.message, undefined, false);
                 break;
             case MessageType.Warning:
@@ -346,9 +341,7 @@ export async function activate(context: vscode.ExtensionContext) {
     client.start();
 
     // Create the Wake status bar item
-    const statusBarProvider = new WakeStatusBarProvider(client, analytics);
-
-    analytics.logActivate();
+    const statusBarProvider = new WakeStatusBarProvider(client, wakeVersionInfo);
 
     // force show walkthrough on new release
     const shownWalkthrough = context.globalState.get('tools-for-solidity.force-shown-walkthrough');
@@ -830,7 +823,6 @@ export async function deactivate() {
 
 function migrateConfig() {
     if (vscode.workspace.getConfiguration('Tools-for-Solidity').has('Woke')) {
-        analytics.logMigrate();
         let cfg: vscode.WorkspaceConfiguration =
             vscode.workspace.getConfiguration('Tools-for-Solidity');
         migrateConfigKey(cfg, cfg, 'Woke.trace.server', 'Wake.trace.server');

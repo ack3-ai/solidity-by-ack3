@@ -1,20 +1,20 @@
 import * as vscode from 'vscode';
 import { ExecaChildProcess, execaSync, execa } from 'execa';
 import { compare } from '@renovatebot/pep440';
-import { Analytics, EventType } from '../Analytics';
 import {
     Installer,
     WAKE_MIN_VERSION,
     WAKE_RECOMMENDED_VERSION,
     WAKE_MAX_VERSION,
-    checkVersionStatus
+    checkVersionStatus,
+    WakeVersionInfo
 } from './installerInterface';
 
 export class PipxInstaller implements Installer {
     constructor(
         private readonly context: vscode.ExtensionContext,
         private readonly outputChannel: vscode.OutputChannel,
-        private readonly analytics: Analytics,
+        private readonly wakeVersionInfo: WakeVersionInfo,
         private readonly prerelease: boolean
     ) {}
 
@@ -95,7 +95,6 @@ export class PipxInstaller implements Installer {
                 'certifi'
             ]).stdout.trim();
         } catch (err) {
-            this.analytics.logCrash(EventType.ERROR_CERTIFI_PATH, err);
             return undefined;
         }
     }
@@ -126,7 +125,6 @@ export class PipxInstaller implements Installer {
         try {
             pipxList = JSON.parse(execaSync('pipx', ['list', '--json']).stdout.trim());
         } catch (err) {
-            this.analytics.logCrash(EventType.ERROR_WAKE_INSTALL_PIPX, err);
             if (err instanceof Error) {
                 this.outputChannel.appendLine(err.toString());
             }
@@ -148,16 +146,15 @@ export class PipxInstaller implements Installer {
                 await this.pipxUpgrade();
             }
             const wakeVersion = this.getWakeVersion();
-            this.analytics.setWakeVersion(wakeVersion);
+            this.wakeVersionInfo.version = wakeVersion;
             const wakeStatus = checkVersionStatus(
                 wakeVersion,
                 WAKE_MIN_VERSION,
                 WAKE_RECOMMENDED_VERSION,
                 WAKE_MAX_VERSION
             );
-            this.analytics.setWakeVersionStatus(wakeStatus);
+            this.wakeVersionInfo.status = wakeStatus;
         } catch (err) {
-            this.analytics.logCrash(EventType.ERROR_WAKE_INSTALL_PIPX, err);
             if (err instanceof Error) {
                 this.outputChannel.appendLine(err.toString());
                 this.outputChannel.show(true);
