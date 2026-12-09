@@ -1,8 +1,7 @@
-# Solidity by Ackee Blockchain Security
+# Solidity by ack3
 
-[![Discord Badge](https://img.shields.io/discord/867746290678104064?colorA=21262d&colorB=0000FF&style=flat)](https://discord.gg/x7qXXnGCsa)
-[![Visual Studio Marketplace Badge](https://img.shields.io/visual-studio-marketplace/d/AckeeBlockchain.tools-for-solidity?colorA=21262d&colorB=0000FF&style=flat)](https://marketplace.visualstudio.com/items?itemName=AckeeBlockchain.tools-for-solidity)
-[![Follow on X Badge](https://img.shields.io/badge/Follow%20on%20X-for%20release%20updates-0000FF?colorA=21262d&style=flat)](https://x.com/WakeFramework)
+[![Visual Studio Marketplace Badge](https://img.shields.io/visual-studio-marketplace/d/ack3.solidity-by-ack3?colorA=21262d&colorB=0000FF&style=flat)](https://marketplace.visualstudio.com/items?itemName=ack3.solidity-by-ack3)
+[![Follow on X Badge](https://img.shields.io/badge/Follow%20on%20X-for%20release%20updates-0000FF?colorA=21262d&style=flat)](https://x.com/ack3ai)
 
 ![Solidity for VS Code](images/readme/solidity_wake.gif)
 
@@ -108,11 +107,11 @@ The project is listed on Giveth: https://giveth.io/project/solidity-wake:-vs-cod
 
 
 ## Feedback, help and news
-Enjoy the extension? Consider [giving it a review](https://marketplace.visualstudio.com/items?itemName=AckeeBlockchain.tools-for-solidity&ssr=false#review-details)!
+Enjoy the extension? Consider [giving it a review](https://marketplace.visualstudio.com/items?itemName=ack3.solidity-by-ack3&ssr=false#review-details)!
 
-Get help and give feedback in our [Discord](https://discord.gg/x7qXXnGCsa)
+Get help, report bugs and give feedback on [GitHub](https://github.com/ack3-ai/solidity-by-ack3/issues)
 
-Follow Ackee on [Twitter](https://twitter.com/AckeeBlockchain)
+Follow ack3 on [X](https://x.com/ack3ai)
 
 
 ## Known Issues

@@ -9,8 +9,8 @@
                 "maximum": "5.0.0"
             },
             "links": {
-                "releases": "https://github.com/Ackee-Blockchain/wake/releases",
-                "documentation": "https://ackee.xyz/wake/docs/latest/",
+                "releases": "https://github.com/ack3-ai/wake/releases",
+                "documentation": "https://ack3.ai/wake/docs/latest/",
                 "pypi": "https://pypi.org/project/eth-wake/"
             }
         }

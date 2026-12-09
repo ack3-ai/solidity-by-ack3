@@ -273,7 +273,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
     client = new LanguageClient(
         'Tools-for-Solidity',
-        'Tools for Solidity',
+        'Solidity by ack3',
         serverOptions,
         clientOptions
     );
@@ -654,7 +654,7 @@ function registerCommands(outputChannel: vscode.OutputChannel, context: vscode.E
         vscode.commands.registerCommand('Tools-for-Solidity.open_walkthrough', () => {
             vscode.commands.executeCommand(
                 `workbench.action.openWalkthrough`,
-                `ackeeblockchain.tools-for-solidity#tfs-walkthrough`,
+                `${context.extension.id}#tfs-walkthrough`,
                 false
             );
         })
@@ -909,7 +909,7 @@ function printCrashlog(outputChannel: vscode.OutputChannel) {
         '|   Ooops! Wake LSP crashed, please report the issue to our GitHub:         |'
     );
     outputChannel.appendLine(
-        '|   https://github.com/Ackee-Blockchain/tools-for-solidity-vscode/issues    |'
+        '|   https://github.com/ack3-ai/solidity-by-ack3/issues                      |'
     );
     outputChannel.appendLine(
         '|                                                                           |'

@@ -1,8 +1,8 @@
 {
-    "name": "tools-for-solidity",
-    "displayName": "Solidity (Wake)",
+    "name": "solidity-by-ack3",
+    "displayName": "Solidity by ack3",
     "version": "1.19.4",
-    "publisher": "AckeeBlockchain",
+    "publisher": "ack3",
     "description": "Development in VS Code with real-time security analysis and advanced testing. Compile, debug, and audit fast with Wake's vulnerability detection even in your Hardhat & Foundry workflows.",
     "keywords": [
         "solidity",
@@ -23,13 +23,13 @@
         "productivity",
         "code-navigation"
     ],
-    "homepage": "https://ackee.xyz/solidity-extension",
+    "homepage": "https://github.com/ack3-ai/solidity-by-ack3#readme",
     "bugs": {
-        "url": "https://github.com/Ackee-Blockchain/solidity-for-vscode/issues"
+        "url": "https://github.com/ack3-ai/solidity-by-ack3/issues"
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/Ackee-Blockchain/solidity-for-vscode.git"
+        "url": "https://github.com/ack3-ai/solidity-by-ack3.git"
     },
     "icon": "images/icon.png",
     "engines": {

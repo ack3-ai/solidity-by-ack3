@@ -164,7 +164,7 @@ export class WakeStatusBarProvider {
                 this._statusBarItem.text = `$(refresh) Wake v${versionText}`;
                 this._statusBarItem.tooltip = new vscode.MarkdownString(
                     [
-                        '*Cannot connect to Wake LSP, which is required by Solidity (Wake)*',
+                        '*Cannot connect to Wake LSP, which is required by Solidity by ack3*',
                         '*Click to restart client*',
                         '---',
                         `Wake Version: \`${versionText}\` ${wakeStatusIcon}${wakeStatusMessage}`,
