@@ -1,8 +1,0 @@
-{
-  "name": "solidity-by-ack3-media",
-  "private": true,
-  "description": "Capture and composition scripts for the README and walkthrough media",
-  "dependencies": {
-    "playwright-core": "^1.56.0"
-  }
-}

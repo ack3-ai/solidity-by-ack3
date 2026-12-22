@@ -1,9 +1,0 @@
-clips/
-out/
-tmp/
-fonts/
-node_modules/
-package-lock.json
-.venv*/
-_wake_mask.png
-*.pyc

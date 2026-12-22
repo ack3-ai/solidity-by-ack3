@@ -13,6 +13,5 @@ out/
 tsconfig.json
 webpack.config.js
 .github/**
-scripts/**
 images/readme/**
 .git
