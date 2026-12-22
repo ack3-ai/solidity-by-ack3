@@ -6,7 +6,7 @@ here, so it can be re-made when the UI changes. Nothing in this folder ships in 
 
 | Asset | Made by |
 |---|---|
-| `images/icon.png` | `icon/icon.py` (Blender, Cycles), then `icon/tile.py` |
+| `images/icon.png` | `icon/icon.py` (Blender, Cycles) |
 | `images/readme/solidity_by_ack3.gif` | `capture/scenes.js` hero scenes, `capture/compose.js hero` |
 | `images/readme/diagnostics/2-realtime-detectors.gif`, `3-sidebar-overview.gif`, `images/readme/development/go_to_definition.gif`, `references.gif`, `graph.gif` | the same recordings, `compose.js detectors sidebar definition references graph` |
 | `resources/walkthrough/demo.gif` | `scenes.js walkTest`, `compose.js walkTest` |
@@ -49,9 +49,16 @@ Needs a Python 3.13 venv with `bpy` (5.2) and `pillow`; no Blender app.
 
 ```
 python icon/icon.py render.png size=1024 spp=384
-python icon/tile.py render.png ../../images/icon.png 256
 ```
 
-`icon.py` builds the Ethereum octahedron so that the straight-on view is the flat logo, lights each
-visible facet with its own panel, and inlays the Wake mark (`icon/wake-paths.txt`, the mark's own
-paths) across the two belt facets. `chevron=cyan` renders the alternative with a cyan lower piece.
+Then scale `render.png` to 256 px for `images/icon.png`. The render is the object alone on a
+transparent ground, so the icon sits directly on whatever page shows it, white or black.
+
+`icon.py` builds the Ethereum octahedron so that the view reproduces the flat logo, casts it in
+concrete courses with recessed joints, and lights it so each face is one flat value: lit, shaded,
+and a dark underside, all kept in the middle of the range so nothing sinks into a white or a black
+page. The one colour is the top of the lower piece, inside the gap.
+
+Options left in from the exploration: `reveal=none` (bare stone), `cut=up` (the Wake mark sunk into
+the upper faces, from `icon/wake-paths.txt`; it does not survive below 256 px, which is why it is
+not in the icon), `neck=paint` (a coloured core between the pieces).
