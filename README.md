@@ -3,7 +3,7 @@
 [![Visual Studio Marketplace Badge](https://img.shields.io/visual-studio-marketplace/d/ack3.solidity-by-ack3?colorA=21262d&colorB=0000FF&style=flat)](https://marketplace.visualstudio.com/items?itemName=ack3.solidity-by-ack3)
 [![Follow on X Badge](https://img.shields.io/badge/Follow%20on%20X-for%20release%20updates-0000FF?colorA=21262d&style=flat)](https://x.com/ack3ai)
 
-![Solidity for VS Code](images/readme/solidity_wake.gif)
+![Solidity by ack3: vulnerabilities flagged as you type, findings ranked by impact, code navigation and control flow graphs](images/readme/solidity_by_ack3.gif)
 
 Ethereum Solidity development with security features for Visual Studio Code.
 
@@ -38,7 +38,7 @@ Catch potential issues early with real-time static analysis
 Get an overall overview of issues in your project
 
 ![Security overview in the sidebar](images/readme/diagnostics/3-sidebar-overview.gif)
-it
+
 ### Compilation Errors
 
 See compilation errors highlighted in code
