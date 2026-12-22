@@ -1,6 +1,6 @@
 ![Wake banner](wake-banner.png)
 
-Solidity for VS Code is powered by [Wake](https://getwake.io), a Swiss-knife command-line tool capable of:
+Solidity by ack3 is powered by [Wake](https://ack3.ai/wake/docs/latest/), a Swiss-knife command-line tool capable of:
 
 - Unit testing
 - Fuzzing

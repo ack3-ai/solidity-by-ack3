@@ -32,6 +32,10 @@
         "url": "https://github.com/ack3-ai/solidity-by-ack3.git"
     },
     "icon": "images/icon.png",
+    "galleryBanner": {
+        "color": "#0E0F12",
+        "theme": "dark"
+    },
     "engines": {
         "vscode": "^1.75.0"
     },
@@ -94,7 +98,7 @@
                             "manual"
                         ],
                         "default": "conda",
-                        "markdownDescription": "Method used to install [Wake](https://getwake.io/) language server, which is required for the extension to work."
+                        "markdownDescription": "Method used to install [Wake](https://ack3.ai/wake/docs/latest/) language server, which is required for the extension to work."
                     },
                     "Tools-for-Solidity.Wake.prerelease": {
                         "type": "boolean",
@@ -902,7 +906,7 @@
                     {
                         "id": "select-wake-installation",
                         "title": "Setup: Select Wake installation method",
-                        "description": "Solidity needs to install [Wake](https://getwake.io/) to run. By default, Wake is installed using conda for best compatibility. You can change the installation method below.\n**Recommended**: Only change the installation method if necessary.\n[Change Installation Method](command:Tools-for-Solidity.select-installation-method)",
+                        "description": "Solidity needs to install [Wake](https://ack3.ai/wake/docs/latest/) to run. By default, Wake is installed using conda for best compatibility. You can change the installation method below.\n**Recommended**: Only change the installation method if necessary.\n[Change Installation Method](command:Tools-for-Solidity.select-installation-method)",
                         "media": {
                             "markdown": "./resources/walkthrough/blank.md"
                         }
